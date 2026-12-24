@@ -1,0 +1,23 @@
+#!/bin/bash
+
+#resize disk from 20GB to 50GB
+growpart /dev/nvme0n1 4
+
+lvextend -L +10G /dev/RootVG/rootVol
+lvextend -L +10G /dev/mapper/RootVG-varVol
+lvextend -l +100%FREE /dev/mapper/RootVG-varTmpVol
+
+xfs_growfs /
+xfs_growfs /var/tmp
+xfs_growfs /var
+
+
+curl -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/rpm-stable/jenkins.repo
+yum upgrade
+# Add required dependencies for the jenkins package
+yum install fontconfig java-21-openjdk
+yum install jenkins
+systemctl daemon-reload
+systemctl enable jenkins
+systemctl start jenkins

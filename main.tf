@@ -1,0 +1,78 @@
+module "Jenkins" {
+  source  = "terraform-aws-modules/ec2-instance/aws"
+
+  name = "Jenkins"
+
+  instance_type = "t3.small"
+  vpc_security_group_ids = ["sg-076524c45a6b1f3ef"]
+  subnet_id     = "subnet-0f1a41a6d347fb77e"
+  ami = data.aws_ami.devops-practice.id
+  user_data = file("jenkins.sh")
+
+  tags = {
+    Name = "Jenkins"
+  }
+
+  root_block_device = (
+    {
+    volume_size = 50 # increased from e.g. 20 GiB
+    volume_type = "gp3"
+    delete_on_termination = true
+    }
+  )
+  
+}
+
+module "Jenkins-agent" {
+  source  = "terraform-aws-modules/ec2-instance/aws"
+
+  name = "Jenkins-Agent"
+
+  instance_type = "t3.small"
+  vpc_security_group_ids = ["sg-076524c45a6b1f3ef"]
+  subnet_id     = "subnet-0f1a41a6d347fb77e"
+  ami = data.aws_ami.devops-practice.id
+  user_data = file("Jenkins-agent.sh")
+
+  tags = {
+    Name = "Jenkins-Agent"
+  }
+
+  root_block_device = (
+    {
+    volume_size = 50 # increased from e.g. 20 GiB
+    volume_type = "gp3"
+    delete_on_termination = true
+    }
+  )
+  
+}
+
+
+module "records" {
+  source  = "terraform-aws-modules/route53/aws//modules/records"
+  version = "~> 2.8" # check the registry for the latest compatible release
+
+  zone_name = var.domain_name
+
+  records = [
+    {
+      name    = "Jenkins"
+      type    = "A"
+      ttl     = 1
+      records = [
+        module.Jenkins.public_ip
+      ]
+      allow_overwrite = true
+    },
+    {
+      name    = "Jenkins-agent"
+      type    = "A"
+      ttl     = 1
+      records = [
+        module.Jenkins-agent.private_ip
+      ]
+      allow_overwrite = true
+    }
+  ]
+}
