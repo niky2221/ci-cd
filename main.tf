@@ -3,8 +3,8 @@ module "Jenkins" {
 
   name = "Jenkins"
 
-  instance_type = "t3.small"
-  vpc_security_group_ids = ["sg-076524c45a6b1f3ef"]
+  instance_type = "m7i-flex.large"
+  vpc_security_group_ids = ["sg-0331fb2c91e7dbefd"]
   subnet_id     = "subnet-0f1a41a6d347fb77e"
   ami = data.aws_ami.devops-practice.id
   user_data = file("jenkins.sh")
@@ -28,8 +28,8 @@ module "Jenkins-agent" {
 
   name = "Jenkins-Agent"
 
-  instance_type = "t3.small"
-  vpc_security_group_ids = ["sg-076524c45a6b1f3ef"]
+  instance_type = "m7i-flex.large"
+  vpc_security_group_ids = ["sg-0331fb2c91e7dbefd"]
   subnet_id     = "subnet-0f1a41a6d347fb77e"
   ami = data.aws_ami.devops-practice.id
   user_data = file("Jenkins-agent.sh")
